@@ -1,0 +1,463 @@
+{
+  "info": {
+    "name": "CollabDocs – Collaborative Document Management API",
+    "_postman_id": "a1b2c3d4-e5f6-4789-abcd-ef0123456789",
+    "description": "Complete Postman collection for all 17 mandatory endpoints of CollabDocs DRF + PostgreSQL API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "user_id", "value": "" },
+    { "key": "auth_token", "value": "" },
+    { "key": "collaborator_id", "value": "" },
+    { "key": "workspace_id", "value": "" },
+    { "key": "document_id", "value": "" },
+    { "key": "comment_id", "value": "" },
+    { "key": "tag_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Users",
+      "item": [
+        {
+          "name": "1. Create User (Register Owner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const data = pm.response.json();",
+                  "    pm.collectionVariables.set('user_id', data.id);",
+                  "    if (data.token) { pm.collectionVariables.set('auth_token', data.token); }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Owner\",\n  \"email\": \"alice@collabdocs.dev\",\n  \"phone\": \"+919876543210\",\n  \"password\": \"StrongPass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"id\": \"11111111-1111-1111-1111-111111111111\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Owner\",\n  \"full_name\": \"Alice Owner\",\n  \"email\": \"alice@collabdocs.dev\",\n  \"phone\": \"+919876543210\",\n  \"token\": \"sample-auth-token\",\n  \"created_at\": \"2026-12-12T12:00:00Z\"\n}"
+            },
+            {
+              "name": "400 Duplicate Email",
+              "status": "Bad Request",
+              "code": 400,
+              "body": "{\n  \"email\": [\"A user with this email address already exists.\"]\n}"
+            }
+          ]
+        },
+        {
+          "name": "1b. Create Collaborator User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('collaborator_id', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"first_name\": \"Bob\",\n  \"last_name\": \"Editor\",\n  \"email\": \"bob@collabdocs.dev\",\n  \"phone\": \"+919876543211\",\n  \"password\": \"StrongPass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", ""]
+            }
+          }
+        },
+        {
+          "name": "2. Retrieve User by UUID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/users/{{user_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "{{user_id}}", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"id\": \"11111111-1111-1111-1111-111111111111\",\n  \"first_name\": \"Alice\",\n  \"last_name\": \"Owner\",\n  \"full_name\": \"Alice Owner\",\n  \"email\": \"alice@collabdocs.dev\",\n  \"phone\": \"+919876543210\",\n  \"token\": null,\n  \"created_at\": \"2026-12-12T12:00:00Z\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Workspaces",
+      "item": [
+        {
+          "name": "3. Create Workspace",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('workspace_id', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Backend Engineering Workspace\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", ""]
+            }
+          }
+        },
+        {
+          "name": "4. Retrieve Workspace",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "5. Add Workspace Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"{{collaborator_id}}\",\n  \"role\": \"editor\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "members", ""]
+            }
+          },
+          "response": [
+            {
+              "name": "409 Duplicate Membership",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"error\": \"Conflict\",\n  \"detail\": \"This user is already a member of the workspace.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "6. List Workspace Members",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/members/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "members", ""]
+            }
+          }
+        },
+        {
+          "name": "7. Workspace Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/workspaces/{{workspace_id}}/summary/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "workspaces", "{{workspace_id}}", "summary", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Documents",
+      "item": [
+        {
+          "name": "8. Create Document (with v1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('document_id', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Architecture Design Doc\",\n  \"content\": \"Initial architecture draft content.\",\n  \"workspace\": \"{{workspace_id}}\",\n  \"status\": \"draft\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/documents/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", ""]
+            }
+          }
+        },
+        {
+          "name": "9. Update Document (creates v2)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Architecture Design Doc\",\n  \"content\": \"Updated architecture specification with PostgreSQL details.\",\n  \"workspace\": \"{{workspace_id}}\",\n  \"status\": \"published\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/documents/{{document_id}}/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "{{document_id}}", ""]
+            }
+          }
+        },
+        {
+          "name": "10. List & Filter Documents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/documents/?workspace={{workspace_id}}&status=draft,published&search=Architecture",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", ""],
+              "query": [
+                { "key": "workspace", "value": "{{workspace_id}}" },
+                { "key": "status", "value": "draft,published" },
+                { "key": "search", "value": "Architecture" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "11. List Document Versions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/documents/{{document_id}}/versions/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "{{document_id}}", "versions", ""]
+            }
+          }
+        },
+        {
+          "name": "12. Document Statistics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/documents/{{document_id}}/stats/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "{{document_id}}", "stats", ""]
+            }
+          }
+        },
+        {
+          "name": "13. Assign Tags to Document",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tag_ids\": [\"{{tag_id}}\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/documents/{{document_id}}/tags/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "documents", "{{document_id}}", "tags", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Comments",
+      "item": [
+        {
+          "name": "14. Create Top-Level Comment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('comment_id', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": \"{{document_id}}\",\n  \"content\": \"Please review the database indexing section.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/comments/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comments", ""]
+            }
+          }
+        },
+        {
+          "name": "14b. Create Threaded Reply",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"document\": \"{{document_id}}\",\n  \"parent\": \"{{comment_id}}\",\n  \"content\": \"Updated with UniqueConstraint details!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/comments/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comments", ""]
+            }
+          }
+        },
+        {
+          "name": "15. List Threaded Comments for Document",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/comments/?document={{document_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "comments", ""],
+              "query": [{ "key": "document", "value": "{{document_id}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Tags",
+      "item": [
+        {
+          "name": "16. Create Tag",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    pm.collectionVariables.set('tag_id', pm.response.json().id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Token {{auth_token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"architecture\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/tags/",
+              "host": ["{{base_url}}"],
+              "path": ["api", "tags", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Audit Logs",
+      "item": [
+        {
+          "name": "17. List & Filter Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Token {{auth_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/api/audit-logs/?actor={{user_id}}&from=2026-01-01&to=2026-12-31",
+              "host": ["{{base_url}}"],
+              "path": ["api", "audit-logs", ""],
+              "query": [
+                { "key": "actor", "value": "{{user_id}}" },
+                { "key": "from", "value": "2026-01-01" },
+                { "key": "to", "value": "2026-12-31" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

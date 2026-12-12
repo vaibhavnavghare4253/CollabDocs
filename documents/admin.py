@@ -1,3 +1,5 @@
 from django.contrib import admin
+from documents.models import Document, DocumentVersion
 
-# Register your models here.
+admin.site.register(Document)
+admin.site.register(DocumentVersion)
